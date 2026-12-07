@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-exec npm install --no-package-lock
+exec pnpm install --frozen-lockfile

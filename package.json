@@ -10,9 +10,20 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test scripts/*.test.mjs"
+    "test": "tsx --test scripts/*.test.ts",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "vite": "6.4.6"
+    "vite": "6.4.6",
+    "@vitejs/plugin-react": "^4.7.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.0",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.0"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }

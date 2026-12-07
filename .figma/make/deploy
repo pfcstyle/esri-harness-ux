@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-npm run build
+pnpm run build
 [[ -d "dist" ]] || {
   echo "Expected build output at dist" >&2
   exit 1
