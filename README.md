@@ -1,10 +1,14 @@
 # Esri Harness UX
 
-Esri Harness MVP 的可点击交互原型，直接由 coding agent 在本目录维护。最初于 2026-11-13 从 [Figma Make 文件](https://www.figma.com/make/cKFoYusvskRtUwCcCmAcyi)导入；2026-12-01 根据已确认的产品方向改为以 Chat 为主的七阶段协作工作台。
+Esri Harness MVP 的可点击交互原型，直接由 coding agent 在本目录维护。最初于 2026-11-13 从 [Figma Make 文件](https://www.figma.com/make/cKFoYusvskRtUwCcCmAcyi)导入；2026-12-01 根据已确认的产品方向改为以 Chat 为主的六阶段协作工作台。
 
 > 2026-12-02：新增通用功能的管理入口已统一移至侧栏 **Settings**，包含 Providers、连接环境（局域网 / SSH）、定时任务、Browser / BrowserUse、本机与休眠、已归档 Chat。Chat 顶部不再显示 Browser 和定时任务入口；从 Settings 的 Browser 分类打开对应 Chat 的浏览器。Project / Stage 折叠与 Chat 归档操作保留在工作区，环境 / Provider 的日常选择仍在输入区。
 
 > 2026-12-02 阶段调整：当前原型为六阶段，阶段 2「原型设计」合并原 2 与 4，保留阶段 3「视觉设计」。可交互原型可关联 Project repo、独立 repo 或其 folder；Figma 原型可关联设计链接。新项目骨架改为六阶段。旧阶段编号仅作为历史参考。
+
+## 技术栈
+
+应用入口使用 React、TypeScript、TSX 与 Vite。React 管理页面根节点和完整 HTML 更新；`legacy-prototype.js` 暂时保留原型领域状态、模板和事件代理，以保持现有演示流程。新增 React 页面与组件应放入 TSX 文件。
 
 ## 本地运行
 
@@ -15,12 +19,12 @@ pnpm install
 pnpm dev
 ```
 
-打开终端显示的本地地址。构建检查：`pnpm build`。
+打开终端显示的本地地址。构建：`pnpm build`；类型检查：`pnpm typecheck`。
 
 ## 演示路径
 
 1. 默认进入 **开发 → 实现安全重试策略**。中间是 Chat，右侧查看用户选定的输入版本、物料、阶段协作和个人运行环境。输入框内可切换 Codex、Claude、Copilot。
-2. 打开 **项目概览**，查看长期维护的 GeoPlatform 产品。自动重试、搜索空状态、登录恢复等工作同时进行；七阶段独立，不设置全项目统一的当前阶段，也无需按序解锁。
+2. 打开 **项目概览**，查看长期维护的 GeoPlatform 产品。自动重试、搜索空状态、登录恢复等工作同时进行；六阶段独立，不设置全项目统一的当前阶段，也无需按序解锁。
 3. 在任意阶段 **新建 Chat**，或创建不指定阶段的项目 Chat、完全独立的 Chat。默认本机私有。**快照** 会先展示已有历史，确认后生成待提交的文件草稿；不建立中心实时分享。
 4. 通过 **选择输入** 手动指定物料版本。新增物料可表示文档、Figma、Git Repo、笔记引用；在 **编辑关联** 中查看 Chat、Stage、Project 的归属。独立 Chat 的物料只留在该 Chat。
 5. 在项目 Chat 中 **发布成果 / 交接**，确认成果名称和摘要。可选生成面向任意阶段、指定同事的交接文件；不自动推进下一阶段。
@@ -64,7 +68,7 @@ pnpm dev
 
 ## 全新 Project 的骨架引导
 
-创建 Project 第一步可选“关联已有项目 / repo”或“创建全新项目骨架”。后者指定本机目标目录和阶段资料目录，预览初始文件，再确认生成（演示）：项目 README、Git 忽略文件、可移植项目配置、七阶段资料模板和交接目录。可额外准备 src / tests / prototypes 空目录，不预设技术栈。
+创建 Project 第一步可选“关联已有项目 / repo”或“创建全新项目骨架”。后者指定本机目标目录和阶段资料目录，预览初始文件，再确认生成（演示）：项目 README、Git 忽略文件、可移植项目配置、六阶段资料模板和交接目录。可额外准备 src / tests / prototypes 空目录，不预设技术栈。
 
 本地 Git 初始化是可选的模拟操作；远程仓库可稍后关联。文件计划进入项目同步页的草稿列表，不会写磁盘、覆盖现有文件、执行 git init 或创建远程 repo。目录计划中的同名文件标为跳过；真实实现需先检查目标目录。自定义阶段资料目录随共享配置导出，本机目标路径不导出。
 

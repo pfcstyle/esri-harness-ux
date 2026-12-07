@@ -282,6 +282,11 @@ const initialChats = [
   },
 ];
 const KEY = "esri-harness-chat-v2";
+let prototypeRoot;
+let pendingViewState;
+let publishMarkup = (markup) => {
+  if (prototypeRoot) prototypeRoot.innerHTML = markup;
+};
 let saved = {};
 try {
   saved = JSON.parse(localStorage.getItem(KEY) || "{}");
@@ -503,26 +508,40 @@ function render() {
   const focusData = active?.dataset?.id;
   const focusStage = active?.dataset?.stage;
   const focusMode = active?.dataset?.mode;
-  const prompt = document.querySelector("#prompt");
+  const prompt = prototypeRoot?.querySelector("#prompt");
   if (prompt && prompt.dataset.chat)
     state.chats.find((c) => c.id === prompt.dataset.chat).draft = prompt.value;
-  const y = document.querySelector("#messages")?.scrollTop || 0;
-  document.querySelector("#app").innerHTML =
-    `<a class="skip-link" href="#main">跳到主要内容</a><div class="app-shell">${sidebar()}<main id="main">${header()}${platform.settingsViews.includes(state.view) ? platform.settingsView() : { stage: stageUI.page, chat: chatView, overview, materials: materialsView, members: membersView, inbox: inboxView, "project-sync": projects.page, ...platform.pages }[state.view]()}</main></div><dialog id="modal" aria-labelledby="modal-title"></dialog><div id="status" class="toast" role="status" aria-live="polite"></div>`;
-  if (document.querySelector("#messages"))
-    document.querySelector("#messages").scrollTop = y;
-  if (focusId) document.getElementById(focusId)?.focus();
+  pendingViewState = {
+    scrollTop: prototypeRoot?.querySelector("#messages")?.scrollTop || 0,
+    focusId,
+    focusAction,
+    focusData,
+    focusStage,
+    focusMode,
+  };
+  const markup = `<a class="skip-link" href="#main">跳到主要内容</a><div class="app-shell">${sidebar()}<main id="main">${header()}${platform.settingsViews.includes(state.view) ? platform.settingsView() : { stage: stageUI.page, chat: chatView, overview, materials: materialsView, members: membersView, inbox: inboxView, "project-sync": projects.page, ...platform.pages }[state.view]()}</main></div><dialog id="modal" aria-labelledby="modal-title"></dialog><div id="status" class="toast" role="status" aria-live="polite"></div>`;
+  publishMarkup(markup);
+}
+
+export function restorePrototypeView() {
+  if (!prototypeRoot || !pendingViewState) return;
+  const { scrollTop, focusId, focusAction, focusData, focusStage, focusMode } = pendingViewState;
+  pendingViewState = null;
+  const messages = prototypeRoot.querySelector("#messages");
+  if (messages) messages.scrollTop = scrollTop;
+  if (focusId) prototypeRoot.querySelector(`#${CSS.escape(focusId)}`)?.focus();
   else if (focusAction) {
-    const target = [...document.querySelectorAll("[data-action]")].find(
-      (el) =>
-        el.dataset.action === focusAction &&
-        el.dataset.id === focusData &&
-        el.dataset.stage === focusStage &&
-        el.dataset.mode === focusMode,
+    const target = [...prototypeRoot.querySelectorAll("[data-action]")].find(
+      (element) =>
+        element.dataset.action === focusAction &&
+        element.dataset.id === focusData &&
+        element.dataset.stage === focusStage &&
+        element.dataset.mode === focusMode,
     );
     target?.focus();
   }
 }
+
 function openChat(id) {
   state.chat = id;
   if (current().projectId) state.activeProject = current().projectId;
@@ -611,7 +630,48 @@ function addMaterial() {
     `<p class="helper">通过 Connector 逐步扩展物料来源。本次仅创建演示引用，不连接外部软件。</p><form data-form="add-material"><label class="field">物料类型<select name="type"><option>文档</option><option>Figma</option><option>Git Repo</option><option>笔记</option></select></label><label class="field">名称<input name="name" required maxlength="120" placeholder="例如：自动重试需求文档"></label><label class="field">来源链接或说明<input name="source" placeholder="文件、设计稿、仓库或笔记的引用"></label><p class="helper">${state.view === "chat" && !current().project ? "当前为独立 Chat：物料仅关联本 Chat。" : "将关联到当前 Project；在 Stage / Chat 内添加时同时关联当前阶段；在 Chat 内也关联当前 Chat。"}</p><div class="modal-actions">${button("取消", "close")}<button class="btn primary">添加引用</button></div></form>`,
   );
 }
-document.addEventListener("click", (e) => {
+const devices = createDevicesUI({ state, current, esc, icon, button, badge, showModal, closeModal, persist, render, toast });
+const chatTools = createChatTools({ state, current, project, esc, icon, button, badge, persist, render, toast });
+const stageUI = createStageUI({ testingSummary: devices.stageSummary, state, project, stages, stageHints, esc, icon, button, badge, materialRow, materialCards, showModal, closeModal, persist, render, toast });
+const projects = createProjectUI({
+  state,
+  current,
+  project,
+  esc,
+  icon,
+  button,
+  badge,
+  stages,
+  stageLabel,
+  showModal,
+  closeModal,
+  persist,
+  render,
+  toast,
+});
+const platform = createPlatformUI({
+  devicePage: devices.page,
+  project,
+  projectName,
+  state,
+  current,
+  esc,
+  icon,
+  button,
+  badge,
+  material,
+  stageLabel,
+  showModal,
+  closeModal,
+  persist,
+  render,
+  toast,
+  openChat,
+});
+export function mountLegacyPrototype(root, onMarkup) {
+  prototypeRoot = root;
+  publishMarkup = onMarkup;
+root.addEventListener("click", (e) => {
   const b = e.target.closest("[data-action]");
   if (!b) return;
   const a = b.dataset.action,
@@ -714,7 +774,7 @@ document.addEventListener("click", (e) => {
     );
   }
 });
-document.addEventListener("change", (e) => {
+root.addEventListener("change", (e) => {
   if (e.target.id === "chat-files") {
     const c = current();
     for (const file of e.target.files) {
@@ -736,7 +796,7 @@ document.addEventListener("change", (e) => {
     persist();
   }
 });
-document.addEventListener("input", (e) => {
+root.addEventListener("input", (e) => {
   chatTools.input(e.target);
   if (e.target.id === "prompt") {
     current().draft = e.target.value;
@@ -752,7 +812,7 @@ document.addEventListener("input", (e) => {
       .map(chatNav)
       .join("");
 });
-document.addEventListener("submit", (e) => {
+root.addEventListener("submit", (e) => {
   e.preventDefault();
   const f = e.target,
     data = new FormData(f),
@@ -958,42 +1018,11 @@ document.addEventListener("submit", (e) => {
     toast("已添加物料引用，尚未读取外部内容。");
   }
 });
-const devices = createDevicesUI({ state, current, esc, icon, button, badge, showModal, closeModal, persist, render, toast });
-const chatTools = createChatTools({ state, current, project, esc, icon, button, badge, persist, render, toast });
-const stageUI = createStageUI({ testingSummary: devices.stageSummary, state, project, stages, stageHints, esc, icon, button, badge, materialRow, materialCards, showModal, closeModal, persist, render, toast });
-const projects = createProjectUI({
-  state,
-  current,
-  project,
-  esc,
-  icon,
-  button,
-  badge,
-  stages,
-  stageLabel,
-  showModal,
-  closeModal,
-  persist,
-  render,
-  toast,
-});
-const platform = createPlatformUI({
-  devicePage: devices.page,
-  project,
-  projectName,
-  state,
-  current,
-  esc,
-  icon,
-  button,
-  badge,
-  material,
-  stageLabel,
-  showModal,
-  closeModal,
-  persist,
-  render,
-  toast,
-  openChat,
-});
-render();
+
+  render();
+  return () => {
+    prototypeRoot = null;
+    pendingViewState = null;
+    publishMarkup = () => {};
+  };
+}
