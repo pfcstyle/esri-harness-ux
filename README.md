@@ -8,7 +8,7 @@ Esri Harness MVP 的可点击交互原型，直接由 coding agent 在本目录�
 
 ## 技术栈
 
-应用入口使用 React、TypeScript、TSX 与 Vite。React 管理页面根节点和完整 HTML 更新；`legacy-prototype.js` 暂时保留原型领域状态、模板和事件代理，以保持现有演示流程。新增 React 页面与组件应放入 TSX 文件。
+应用入口使用 React、TypeScript、TSX 与 Vite。所有页面都由 React 组件渲染；应用状态、领域模型、共享控件和 Chat、Project、Settings、Devices 功能分别组织在 `src/` 下的 TypeScript / TSX 模块中。
 
 ## 本地运行
 
